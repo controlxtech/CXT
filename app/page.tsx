@@ -334,6 +334,7 @@ const STYLES = `
   .brands-track {
     display: flex; align-items: center; gap: 100px;
     width: max-content; user-select: none;
+    will-change: transform;
   }
   .brands-track.go-left { animation: bgo-l 36s linear infinite; }
   @keyframes bgo-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -571,9 +572,10 @@ export default function HomePage() {
       if (lenisMod) {
         const LenisClass = lenisMod.default;
         lenis = new LenisClass({
-          duration: 0.8,
-          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          duration: 1.2,
+          easing: (t: number) => t === 1 ? 1 : 1 - Math.pow(2, -10 * t),
           smoothWheel: true,
+          lerp: 0.1,
         });
         document.body.style.overflow = "hidden";
         lenis.stop();
@@ -804,8 +806,7 @@ export default function HomePage() {
       spatialData.forEach((card) => {
         const focusDist = Math.abs(card.z + camera.z + 300);
         const op = focusDist < 100 ? 1 : Math.max(0, 1 - (focusDist - 100) / 300);
-        card.el.style.opacity    = String(op);
-        card.el.style.visibility = op <= 0.01 ? "hidden" : "visible";
+        card.el.style.opacity = op.toFixed(3);
       });
 
       const sp = orbitParams.speedBlend;
@@ -868,7 +869,8 @@ export default function HomePage() {
         const scale = (0.96 + 0.10 * dn).toFixed(4);
         const brite = (0.80 + 0.24 * dn).toFixed(3);
         const filt  = `grayscale(10%) contrast(1.1) brightness(${brite})`;
-        const zIdx  = String(Math.round(50 + dn * 40));
+        // Snap zIndex to increments of 2 to skip redundant stacking context updates
+        const zIdx  = String(Math.round((50 + dn * 40) / 2) * 2);
 
         // Fade — same value for all cards simultaneously
         const fade = orbitParams.cardFade;
@@ -882,12 +884,12 @@ export default function HomePage() {
         bCard.style.transform = xfm;
         bCard.style.opacity   = (fade * (1 - fFrc)).toFixed(4);
         bCard.style.filter    = filt;
-        bCard.style.zIndex    = zIdx;
+        if (bCard.style.zIndex !== zIdx) bCard.style.zIndex = zIdx;
 
         fCard.style.transform = xfm;
         fCard.style.opacity   = (fade * fFrc).toFixed(4);
         fCard.style.filter    = filt;
-        fCard.style.zIndex    = zIdx;
+        if (fCard.style.zIndex !== zIdx) fCard.style.zIndex = zIdx;
       }
 
       rafId = requestAnimationFrame(renderOrbit);

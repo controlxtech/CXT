@@ -50,6 +50,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
 }
 
 body {
@@ -58,6 +59,7 @@ body {
   color: #fff;
   overflow-x: clip;
   font-family: var(--font-body);
+  overscroll-behavior: none;
 }
 
 a {
@@ -139,7 +141,6 @@ a {
 /* ── content-visibility: skip rendering for off-screen sections ──────── */
 /* Helps initial paint speed on long pages by letting the browser skip
    layout/paint for sections below the fold until they're near viewport. */
-.brands-section,
 .cta-section,
 .mobile-swipe-section,
 .ppl-stats,
