@@ -55,7 +55,7 @@ const STYLES = `
     width: 110px; height: 145px;
     margin-left: -55px; margin-top: -72.5px;
     opacity: 0;
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
   }
   .card-face {
     position: absolute;
@@ -782,7 +782,10 @@ export default function HomePage() {
     orbitTl.call(() => {
       document.body.style.overflow = "";
       lenis?.start();
-      ScrollTrigger.refresh();
+      // Double-rAF defers refresh past the current paint so it never blocks a frame
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!cleanedUp) ScrollTrigger.refresh();
+      }));
     }, [], isMobile ? 0 : 1.8);
 
     const lerp = (a: number, b: number, t: number) =>
@@ -792,6 +795,7 @@ export default function HomePage() {
     let absTime        = 0;
     let lastTime       = performance.now();
     let orbitVisible   = true;
+    let lastCameraProgress = -1;
 
     function renderOrbit(time: number) {
       if (cleanedUp || !orbitVisible) return;
@@ -799,15 +803,18 @@ export default function HomePage() {
       const dt = Math.min((time - lastTime) / 16.667, 3) || 1;
       lastTime = time;
 
-      // ── Camera (dimensional-section scroll) ───────────────────────────────
-      cameraTl?.progress(cameraProgress);
-      spatialCameraEl.style.transform =
-        `translate3d(${-camera.x}px,${-camera.y}px,${camera.z}px)`;
-      spatialData.forEach((card) => {
-        const focusDist = Math.abs(card.z + camera.z + 300);
-        const op = focusDist < 100 ? 1 : Math.max(0, 1 - (focusDist - 100) / 650);
-        card.el.style.opacity = op.toFixed(3);
-      });
+      // ── Camera (dimensional-section scroll) — only update when progress changes
+      if (cameraProgress !== lastCameraProgress) {
+        lastCameraProgress = cameraProgress;
+        cameraTl?.progress(cameraProgress);
+        spatialCameraEl.style.transform =
+          `translate3d(${-camera.x}px,${-camera.y}px,${camera.z}px)`;
+        spatialData.forEach((card) => {
+          const focusDist = Math.abs(card.z + camera.z + 300);
+          const op = focusDist < 100 ? 1 : Math.max(0, 1 - (focusDist - 100) / 650);
+          card.el.style.opacity = op.toFixed(3);
+        });
+      }
 
       const sp = orbitParams.speedBlend;
 
@@ -864,11 +871,9 @@ export default function HomePage() {
         const floatAmt = Math.max(0, sp * 2.5 - 1.5);
         sY += Math.sin(absTime * 0.85 + i * 0.72) * 3.5 * floatAmt;
 
-        // Depth cues
+        // Depth cues — static filter avoids per-frame GPU texture invalidation
         const dn    = sZ / Math.max(1, R);
-        const scale = (0.96 + 0.10 * dn).toFixed(4);
-        const brite = (0.80 + 0.24 * dn).toFixed(3);
-        const filt  = `grayscale(10%) contrast(1.1) brightness(${brite})`;
+        const scale = (0.96 + 0.10 * dn).toFixed(3);
         // Snap zIndex to increments of 2 to skip redundant stacking context updates
         const zIdx  = String(Math.round((50 + dn * 40) / 2) * 2);
 
@@ -882,13 +887,11 @@ export default function HomePage() {
         const xfm = `translate3d(${sX.toFixed(1)}px,${sY.toFixed(1)}px,0) scale(${scale})`;
 
         bCard.style.transform = xfm;
-        bCard.style.opacity   = (fade * (1 - fFrc)).toFixed(4);
-        bCard.style.filter    = filt;
+        bCard.style.opacity   = (fade * (1 - fFrc)).toFixed(3);
         if (bCard.style.zIndex !== zIdx) bCard.style.zIndex = zIdx;
 
         fCard.style.transform = xfm;
-        fCard.style.opacity   = (fade * fFrc).toFixed(4);
-        fCard.style.filter    = filt;
+        fCard.style.opacity   = (fade * fFrc).toFixed(3);
         if (fCard.style.zIndex !== zIdx) fCard.style.zIndex = zIdx;
       }
 
