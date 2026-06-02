@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wrangler --version)",
+      "Bash(wrangler r2 *)",
+      "Bash(wrangler whoami *)",
+      "Read(//c/Users/DELL/.wrangler/config/**)",
+      "Read(//c/Users/DELL/.config/.wrangler/config/**)",
+      "Read(//c/Users/DELL/**)",
+      "Bash(find /c/Users -name \"default.toml\" 2>/dev/null | grep wrangler | head -5)",
+      "Read(//c/Users/**)",
+      "Bash(grep -rn 'src[=:][\"\\\\`]/\\\\\\(assets\\\\|images\\\\|servicecards\\\\\\)/' --include=\"*.tsx\" --include=\"*.ts\" .)",
+      "Bash(npx knip *)",
+      "Bash(npm uninstall *)",
+      "Bash(git checkout *)",
+      "Bash(cat app/api/contact/route.ts)",
+      "Bash(find app/api -type f)",
+      "Bash(npx wrangler *)",
+      "Bash(mkdir -p /tmp/r2-cache-fix 2>/dev/null; echo \"temp dir ready\")",
+      "PowerShell(New-Item -ItemType Directory -Force -Path \"$env:TEMP\\\\r2-cache-fix\" | Out-Null; Write-Host \"temp dir ready\")",
+      "PowerShell(Set-Location \"d:\\\\Work\\\\CTX\\\\ctx-next\"; powershell -File \".\\\\set-cache-headers.ps1\" 2>&1 | Tee-Object -Variable output; $output | Select-Object -Last 5)",
+      "Bash(sort -k5 -rn)",
+      "Bash(dir .next\\\\static\\\\chunks\\\\*.js /os-s)"
+    ],
+    "additionalDirectories": [
+      "\\tmp"
+    ]
+  }
+}

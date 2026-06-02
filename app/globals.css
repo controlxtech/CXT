@@ -1,0 +1,173 @@
+/* ── Design tokens ────────────────────────────────────────────────────── */
+:root {
+  /* Typefaces */
+  --font-heading: var(--font-corpline), Georgia, serif;
+  --font-body:    var(--font-poppins), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Colors */
+  --color-primary:    #ffffff;
+  --color-secondary:  rgba(255,255,255,0.50);
+  --color-accent:     #E7EB7A;
+  --color-background: #0B0B0D;
+  --color-surface:    #111114;
+  --color-muted:      rgba(255,255,255,0.28);
+  --color-border:     rgba(255,255,255,0.08);
+
+  /* ── Type scale ─────────────────────────────────────────────────────── */
+  /* fluid: min | preferred | max */
+  --text-hero:     clamp(42px, 7.5vw, 96px);
+  --text-h1:       clamp(36px, 6vw, 80px);
+  --text-h2:       clamp(28px, 4vw, 56px);
+  --text-h3:       clamp(22px, 2.4vw, 34px);
+  --text-h4:       clamp(18px, 1.6vw, 24px);
+  --text-subtitle: clamp(17px, 1.4vw, 21px);
+  --text-body:     clamp(15px, 1vw, 17px);
+  --text-small:    14px;
+  --text-caption:  12px;
+
+  /* Leading */
+  --lead-display: 1.0;
+  --lead-heading: 1.12;
+  --lead-subtitle:1.55;
+  --lead-body:    1.72;
+
+  /* Tracking */
+  --track-hero:    0.1em;
+  --track-heading: 0.04em;
+  --track-body:    0.03em;
+  --track-label:   0.12em;
+  --track-caps:    0.18em;
+}
+
+/* Global baseline — each page owns its own body/background via scoped styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  /* Dark baseline prevents white flash on navigation */
+  background: #0B0B0D;
+  color: #fff;
+  overflow-x: clip;
+  font-family: var(--font-body);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Global nav */
+.site-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 52px;
+  pointer-events: none;
+  background: rgba(11,11,13,0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.5s ease, backdrop-filter 0.5s ease, box-shadow 0.4s ease;
+}
+.site-nav.nav-scrolled {
+  background: rgba(11,11,13,0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 14px 52px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+}
+.nav-logo { pointer-events: all; display: flex; align-items: center; text-decoration: none; flex-shrink: 0; }
+.nav-links { display: flex; align-items: center; gap: 38px; position: relative; z-index: 10; }
+.nav-links a {
+  pointer-events: all;
+  font-family: var(--font-body);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(255,255,255,0.5); text-decoration: none;
+  transition: color 0.25s ease;
+}
+.nav-links a:hover { color: rgba(255,255,255,0.9); }
+.nav-links a.active { color: #fff; }
+.nav-cta {
+  pointer-events: all;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 26px;
+  background: #fff; color: #000;
+  border-radius: 100px;
+  font-family: var(--font-body);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; flex-shrink: 0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(255,255,255,0.16); }
+@media (max-width: 1024px) {
+  .site-nav { padding: 18px 32px; }
+  .site-nav.nav-scrolled { padding: 12px 32px; }
+  .nav-links { display: none; }
+  .nav-cta   { display: none; }
+}
+@media (max-width: 768px) {
+  .site-nav { padding: 14px 24px; }
+  .site-nav.nav-scrolled { padding: 10px 24px; }
+}
+
+/* ── Typography utility classes ───────────────────────────────────────────── */
+.t-hero     { font-size: var(--text-hero);     line-height: var(--lead-display);  letter-spacing: var(--track-hero);    }
+.t-h1       { font-size: var(--text-h1);       line-height: var(--lead-heading);  letter-spacing: var(--track-heading); }
+.t-h2       { font-size: var(--text-h2);       line-height: var(--lead-heading);  letter-spacing: var(--track-heading); }
+.t-h3       { font-size: var(--text-h3);       line-height: var(--lead-heading);  letter-spacing: var(--track-heading); }
+.t-h4       { font-size: var(--text-h4);       line-height: var(--lead-subtitle); letter-spacing: var(--track-heading); }
+.t-subtitle { font-size: var(--text-subtitle); line-height: var(--lead-subtitle); letter-spacing: var(--track-body);    }
+.t-body     { font-size: var(--text-body);     line-height: var(--lead-body);     letter-spacing: var(--track-body);    }
+.t-small    { font-size: var(--text-small);    line-height: var(--lead-body);     letter-spacing: var(--track-body);    }
+.t-caption  { font-size: var(--text-caption);  line-height: var(--lead-body);     letter-spacing: var(--track-label);   }
+.t-label    { font-size: var(--text-small);    line-height: 1;                    letter-spacing: var(--track-label);   font-weight: 700; text-transform: uppercase; }
+.t-caps     { letter-spacing: var(--track-caps); text-transform: uppercase; }
+
+/* ── content-visibility: skip rendering for off-screen sections ──────── */
+/* Helps initial paint speed on long pages by letting the browser skip
+   layout/paint for sections below the fold until they're near viewport. */
+.brands-section,
+.cta-section,
+.mobile-swipe-section,
+.ppl-stats,
+.ppl-ethos,
+.ppl-cta,
+.blog-grid-section,
+.blog-newsletter,
+.stats-bar,
+.about-section,
+.about-cta,
+.ssp-section,
+.ssp-cta {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+/* ── prefers-reduced-motion — accessibility + PageSpeed safety net ──── */
+/* Replaces all animations/transitions with instant changes.
+   Lighthouse emulates this, and real users with motion sensitivity benefit. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Reveal elements immediately */
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .svc-card-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
