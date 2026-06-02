@@ -805,7 +805,7 @@ export default function HomePage() {
         `translate3d(${-camera.x}px,${-camera.y}px,${camera.z}px)`;
       spatialData.forEach((card) => {
         const focusDist = Math.abs(card.z + camera.z + 300);
-        const op = focusDist < 100 ? 1 : Math.max(0, 1 - (focusDist - 100) / 300);
+        const op = focusDist < 150 ? 1 : Math.max(0, 1 - (focusDist - 150) / 700);
         card.el.style.opacity = op.toFixed(3);
       });
 
