@@ -20,6 +20,8 @@ const STYLES = `
     display: flex; flex-direction: column; justify-content: center;
     background: #000; overflow: hidden; pointer-events: none;
     transition: opacity 0.4s ease;
+    will-change: opacity;
+    transform: translateZ(0);
   }
   .bg-marquee-row {
     display: flex; white-space: nowrap; width: max-content;
@@ -146,9 +148,10 @@ export default function ServicesPage() {
       import("lenis").then((mod) => {
         const Lenis = mod.default;
         lenis = new Lenis({
-          duration: 1.8,
-          wheelMultiplier: 0.6,
-          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          duration: 1.2,
+          wheelMultiplier: 0.8,
+          easing: (t: number) => t === 1 ? 1 : 1 - Math.pow(2, -10 * t),
+          lerp: 0.1,
         });
         function tick(time: number) { lenis!.raf(time); lenisRafId = requestAnimationFrame(tick); }
         lenisRafId = requestAnimationFrame(tick);
@@ -280,9 +283,7 @@ export default function ServicesPage() {
       <svg className="svc-svg-filters" aria-hidden="true">
         <defs>
           <filter id="liquid-seep">
-            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" result="noise">
-              <animate attributeName="baseFrequency" values="0.02;0.03;0.02" dur="6s" repeatCount="indefinite" />
-            </feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" result="noise" />
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </defs>
