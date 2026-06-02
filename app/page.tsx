@@ -635,13 +635,13 @@ export default function HomePage() {
       spatialCameraEl.appendChild(cardEl);
       spatialData.push({ x: cx, y: cy, z: cz, el: cardEl, isOrbit: false });
     }
-    dimensionalSection.style.height = `${numCards * 100}vh`;
+    dimensionalSection.style.height = `${numCards * 150}vh`;
 
     const camera = { x: 0, y: 0, z: -900 };
     let cameraProgress = 0;
     // ── Camera timeline (paused, driven by ScrollTrigger progress) ─────────────
-    const SNAP = 0.35;
-    const HOLD = 0.2;
+    const SNAP = 0.5;
+    const HOLD = 0.35;
 
     cameraTl = gsap.timeline({ paused: true });
     spatialData.forEach((card, i) => {
