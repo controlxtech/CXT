@@ -637,7 +637,7 @@ export default function HomePage() {
     }
     dimensionalSection.style.height = `${numCards * 100}vh`;
 
-    const camera = { x: 0, y: 0, z: -300 };
+    const camera = { x: 0, y: 0, z: -900 };
     let cameraProgress = 0;
     // ── Camera timeline (paused, driven by ScrollTrigger progress) ─────────────
     const SNAP = 0.35;
@@ -649,8 +649,8 @@ export default function HomePage() {
         x: card.x * 0.92,
         y: card.y * 0.92,
         z: -card.z - 300,
-        duration: i === 0 ? 0.1 : SNAP,
-        ease: i === 0 ? "none" : "power2.out",
+        duration: i === 0 ? 0.4 : SNAP,
+        ease: i === 0 ? "power2.inOut" : "power2.out",
       });
       if (i < numCards - 1) {
         cameraTl!.to(camera, {
