@@ -556,20 +556,28 @@ export default function HomePage() {
     let lenisRafFn: ((time: number) => void) | null = null;
     const isMobileInit = window.innerWidth < 768;
 
-    // Dynamically load animation libraries
+    // Lock scroll immediately — before any lib loads — so the orbit intro is clean from frame one
+    if (!isMobileInit) document.body.style.overflow = "hidden";
+
+    // Stage 1: GSAP + ScrollTrigger — start orbit the moment they parse
     Promise.all([
       import("gsap"),
       import("gsap/ScrollTrigger"),
-      // Skip Lenis on touch-primary devices — native scroll is sufficient
-      window.matchMedia("(hover: hover)").matches ? import("lenis") : Promise.resolve(null),
-    ]).then(([gsapMod, stMod, lenisMod]) => {
+    ]).then(([gsapMod, stMod]) => {
       if (cleanedUp) return;
-
       gsap = gsapMod.default;
       ScrollTrigger = stMod.ScrollTrigger;
       gsap.registerPlugin(ScrollTrigger);
+      // Defer heavy DOM init one frame so the first paint isn't blocked
+      requestAnimationFrame(() => {
+        if (!cleanedUp) initAnimations(gsap, ScrollTrigger);
+      });
+    });
 
-      if (lenisMod) {
+    // Stage 2: Lenis loads independently — plugs in when ready, never blocks orbit
+    if (window.matchMedia("(hover: hover)").matches) {
+      import("lenis").then((lenisMod) => {
+        if (cleanedUp) return;
         const LenisClass = lenisMod.default;
         lenis = new LenisClass({
           duration: 1.2,
@@ -577,20 +585,15 @@ export default function HomePage() {
           smoothWheel: true,
           lerp: 0.1,
         });
-        document.body.style.overflow = "hidden";
         lenis.stop();
-
-        lenisRafFn = (time: number) => lenis!.raf(time * 1000);
-        gsap.ticker.add(lenisRafFn);
-        gsap.ticker.lagSmoothing(0);
-        lenis.on("scroll", () => { ScrollTrigger.update(); });
-      } else if (!isMobileInit) {
-        // Desktop without Lenis: lock scroll for orbit intro only
-        document.body.style.overflow = "hidden";
-      }
-
-      initAnimations(gsap, ScrollTrigger);
-    });
+        if (gsap) {
+          lenisRafFn = (time: number) => lenis!.raf(time * 1000);
+          gsap.ticker.add(lenisRafFn);
+          gsap.ticker.lagSmoothing(0);
+        }
+        lenis.on("scroll", () => { ScrollTrigger?.update(); });
+      });
+    }
 
     function initAnimations(gsap: GsapDefault, ScrollTrigger: ScrollTriggerType) {
       if (cleanedUp) return;
@@ -600,75 +603,68 @@ export default function HomePage() {
     const backLayer  = document.querySelector<HTMLElement>(".orbit-back-layer")!;
     const frontLayer = document.querySelector<HTMLElement>(".orbit-front-layer")!;
 
-    spatialCameraEl.innerHTML = "";
-
     const numCards = 7;
-    const spreadX = Math.min(window.innerWidth * 0.18, 260);
-    const spreadY = Math.min(window.innerHeight * 0.15, 180);
-
-
     type SpatialEntry = { x: number; y: number; z: number; el: HTMLElement; isOrbit: boolean };
     const spatialData: SpatialEntry[] = [];
-
-    for (let i = 0; i < numCards; i++) {
-      const cx = COORDS_3D[i].x * spreadX;
-      const cy = COORDS_3D[i].y * spreadY;
-      // Uniform z-spacing — COORDS_3D[i].z intentionally excluded so every card
-      // sits exactly 800 units deeper than the previous one. This keeps the camera
-      // path monotonically forward and prevents card 0 from sweeping past the
-      // viewer (appearing huge) while the camera travels to later cards.
-      const cz = -i * 800;
-
-      // Every position gets a proper crystal card — no special-casing position 0
-      const cardEl = document.createElement("div");
-      cardEl.className = "crystal-card";
-      cardEl.style.backgroundImage = `url("${CARD_DATA[i].image}")`; // eager — no lazy observer
-      cardEl.style.backgroundSize = "cover";
-      cardEl.style.backgroundPosition = "center";
-      cardEl.innerHTML = `
-        <div class="card-bg-overlay"></div>
-        <div class="card-glass-footer">
-          <h3>${CARD_DATA[i].title}</h3>
-          <p>${CARD_DATA[i].body}</p>
-        </div>`;
-      cardEl.style.transform = `translate3d(${cx}px, ${cy}px, ${cz}px)`;
-      spatialCameraEl.appendChild(cardEl);
-      spatialData.push({ x: cx, y: cy, z: cz, el: cardEl, isOrbit: false });
-    }
-    dimensionalSection.style.height = `${numCards * 150}vh`;
-
     const camera = { x: 0, y: 0, z: -900 };
     let cameraProgress = 0;
-    // ── Camera timeline (paused, driven by ScrollTrigger progress) ─────────────
-    const SNAP = 0.5;
-    const HOLD = 0.35;
 
-    cameraTl = gsap.timeline({ paused: true });
-    spatialData.forEach((card, i) => {
-      cameraTl!.to(camera, {
-        x: card.x * 0.92,
-        y: card.y * 0.92,
-        z: -card.z - 300,
-        duration: i === 0 ? 0.4 : SNAP,
-        ease: i === 0 ? "power2.inOut" : "power2.out",
-      });
-      if (i < numCards - 1) {
+    // ── Dimensional section — deferred one frame so orbit launches without blocking ──
+    requestAnimationFrame(() => {
+      if (cleanedUp) return;
+      const spreadX = Math.min(window.innerWidth * 0.18, 260);
+      const spreadY = Math.min(window.innerHeight * 0.15, 180);
+      spatialCameraEl.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < numCards; i++) {
+        const cx = COORDS_3D[i].x * spreadX;
+        const cy = COORDS_3D[i].y * spreadY;
+        const cz = -i * 800;
+        const cardEl = document.createElement("div");
+        cardEl.className = "crystal-card";
+        cardEl.style.backgroundImage = `url("${CARD_DATA[i].image}")`;
+        cardEl.style.backgroundSize = "cover";
+        cardEl.style.backgroundPosition = "center";
+        cardEl.innerHTML = `
+          <div class="card-bg-overlay"></div>
+          <div class="card-glass-footer">
+            <h3>${CARD_DATA[i].title}</h3>
+            <p>${CARD_DATA[i].body}</p>
+          </div>`;
+        cardEl.style.transform = `translate3d(${cx}px, ${cy}px, ${cz}px)`;
+        frag.appendChild(cardEl);
+        spatialData.push({ x: cx, y: cy, z: cz, el: cardEl, isOrbit: false });
+      }
+      spatialCameraEl.appendChild(frag);
+      dimensionalSection.style.height = `${numCards * 150}vh`;
+
+      const SNAP = 0.5;
+      const HOLD = 0.35;
+      cameraTl = gsap.timeline({ paused: true });
+      spatialData.forEach((card, i) => {
         cameraTl!.to(camera, {
           x: card.x * 0.92,
           y: card.y * 0.92,
           z: -card.z - 300,
-          duration: HOLD,
-          ease: "none",
+          duration: i === 0 ? 0.4 : SNAP,
+          ease: i === 0 ? "power2.inOut" : "power2.out",
         });
-      }
-    });
-
-    // Drive camera via ScrollTrigger — reliable across all scroll speeds/directions
-    ScrollTrigger.create({
-      trigger: dimensionalSection,
-      start: "top top",
-      end: "bottom bottom",
-      onUpdate: (self) => { cameraProgress = self.progress; },
+        if (i < numCards - 1) {
+          cameraTl!.to(camera, {
+            x: card.x * 0.92,
+            y: card.y * 0.92,
+            z: -card.z - 300,
+            duration: HOLD,
+            ease: "none",
+          });
+        }
+      });
+      ScrollTrigger.create({
+        trigger: dimensionalSection,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => { cameraProgress = self.progress; },
+      });
     });
 
     // ══════════════════════════════════════════════════════════════════════════

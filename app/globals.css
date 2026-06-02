@@ -51,6 +51,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overscroll-behavior: none;
+  scrollbar-gutter: stable;
 }
 
 body {
